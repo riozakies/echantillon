@@ -20,7 +20,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--gray-100); color: var(--gray-900);
-  font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .hidden { display: none !important; }
 main { max-width: 880px; margin: 0 auto; padding: 40px 16px 64px; }
 .card { background: #fff; border-radius: 8px; box-shadow: 0 1px 2px rgb(0 0 0 / .05); border: 1px solid var(--gray-200); }
@@ -323,18 +323,30 @@ const MODULE_URLS = ["echantillon.py", "https://raw.githubusercontent.com/riozak
 const LIBELLES = { sas: "Systématique à probabilités égales", pps: "Systématique PPT", strat: "Stratifié" };
 let py = null, pyOk = false, baseLoaded = false, workbook = null, fichierNom = "", resultat = null;
 
+function delai(promesse, sec, etape) {
+  return Promise.race([promesse, new Promise((_, rej) => setTimeout(() => rej(new Error(`${etape} : délai de ${sec} s dépassé.`)), sec * 1000))]);
+}
+
 async function chargerModule() {
   for (const url of MODULE_URLS) {
-    try { const r = await fetch(url, { cache: "no-cache" }); if (r.ok) return await r.text(); } catch (e) {}
+    try {
+      const r = await delai(fetch(url, { cache: "no-cache" }), 30, "module");
+      if (r.ok) return await r.text();
+    } catch (e) { console.warn(url, e); }
   }
   throw new Error("impossible de récupérer echantillon.py");
 }
 
+function etape(n) { $("run").innerHTML = `<span class="spin"></span>Chargement ${n}/3`; }
+
 const pyReady = (async () => {
   try {
     if (typeof loadPyodide !== "function") throw new Error("Pyodide n'a pas pu être téléchargé depuis cdn.jsdelivr.net.");
-    py = await loadPyodide();
-    await py.loadPackage(["pandas", "numpy"]);
+    etape(1);
+    py = await delai(loadPyodide(), 300, "téléchargement de Python");
+    etape(2);
+    await delai(py.loadPackage(["pandas", "numpy"]), 300, "téléchargement de pandas");
+    etape(3);
     py.FS.writeFile("/home/pyodide/echantillon.py", await chargerModule());
     py.runPython("import sys; sys.path.insert(0, '/home/pyodide')");
     py.runPython($("pyGlue").textContent);
