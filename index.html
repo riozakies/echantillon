@@ -37,6 +37,20 @@ main { max-width: 880px; margin: 0 auto; padding: 40px 16px 64px; }
 .card-head { padding: 20px 24px; border-bottom: 1px solid var(--gray-200); }
 .card-head h1, .card-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
 .card-body { padding: 24px; }
+.card-head.flex { display: flex; justify-content: space-between; align-items: center; }
+.aide-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gray-300); background: #fff; color: var(--gray-700);
+  font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.aide-btn:hover { background: var(--gray-50); }
+dialog#aide { max-width: 640px; width: calc(100% - 32px); border: 1px solid var(--gray-200); border-radius: 8px; padding: 0;
+  box-shadow: 0 10px 30px rgb(0 0 0 / .15); color: var(--gray-900); }
+dialog#aide::backdrop { background: rgb(17 24 39 / .4); }
+#aide .card-head { position: sticky; top: 0; background: #fff; }
+#aide .card-body { max-height: 70vh; overflow: auto; font-size: 14px; }
+#aide h3 { font-size: 14px; font-weight: 600; margin: 18px 0 6px; }
+#aide h3:first-child { margin-top: 0; }
+#aide p, #aide ul, #aide ol { margin: 0 0 8px; }
+#aide ul, #aide ol { padding-left: 20px; }
+#aide .x { border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--gray-500); }
 .card-foot { padding: 16px 24px; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; gap: 10px; align-items: center; }
 
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
@@ -132,9 +146,39 @@ tr:last-child td { border-bottom: 0; }
 </style>
 </head>
 <body>
+<dialog id="aide" aria-labelledby="aideTitre">
+  <div class="card-head flex"><h2 id="aideTitre">Aide</h2><button type="button" class="x" id="aideFermer" aria-label="Fermer">×</button></div>
+  <div class="card-body">
+    <h3>1. Source des données</h3>
+    <ul>
+      <li><b>Fichier</b> : base de sondage en .xlsx, .xls ou .csv, une ligne par unité, les noms de colonnes en première ligne. Pour un Excel, choisir la feuille.</li>
+      <li><b>KoboToolbox</b> : URL du serveur, nom du compte et mot de passe, ou jeton API (Compte → Sécurité → API). Choisir ensuite le projet : ses soumissions deviennent la base.</li>
+    </ul>
+    <h3>2. Filtres</h3>
+    <p>Garder seulement les lignes qui remplissent toutes les conditions. Le nombre de lignes restantes s'affiche à droite.</p>
+    <h3>3. Lignes à exclure</h3>
+    <p>Retirer les lignes qui remplissent au moins un critère. Les exclusions s'appliquent après les filtres.</p>
+    <h3>4. Échantillonnage</h3>
+    <ul>
+      <li><b>Systématique à probabilités égales</b> : chaque unité a la même chance d'être tirée.</li>
+      <li><b>Systématique PPT</b> : probabilité proportionnelle à une variable de taille (ménages, population…).</li>
+      <li><b>Stratifié</b> : tirage séparé dans chaque strate. La taille est répartie selon les effectifs, ou selon une variable d'allocation, puis tirage à probabilités égales ou PPT dans chaque strate.</li>
+      <li><b>Graine aléatoire</b> : la même graine redonne le même échantillon.</li>
+      <li><b>Trier la base par</b> : ordre de la base avant le tirage systématique.</li>
+    </ul>
+    <h3>5. Sortie</h3>
+    <p>Choisir les colonnes, le nom et le format du fichier (Excel, CSV ou PDF), puis <b>Lancer</b>. Le fichier s'enregistre avec le bouton de téléchargement. Le bouton <b>PDF</b> donne une version paysage imprimable.</p>
+    <p>Chaque unité tirée reçoit <b>proba_inclusion</b> et <b>poids_sondage</b> (1 / probabilité).</p>
+    <h3>Bon à savoir</h3>
+    <ul>
+      <li>La première ouverture télécharge Python (environ 50 Mo). Les suivantes sont rapides.</li>
+      <li>Les données restent dans votre navigateur. Le mot de passe et le jeton Kobo ne sont pas enregistrés.</li>
+    </ul>
+  </div>
+</dialog>
 <main>
   <form class="card" id="form" novalidate>
-    <div class="card-head"><h1>Tirage d'échantillon</h1></div>
+    <div class="card-head flex"><h1>Tirage d'échantillon</h1><button type="button" class="aide-btn" id="aideBtn" title="Aide" aria-label="Aide">?</button></div>
     <div class="card-body">
       <div id="loadErr"></div>
       <div class="grid">
@@ -519,6 +563,10 @@ async function chargerModule() {
 }
 
 function etape(n) { $("run").innerHTML = `<span class="spin"></span>Chargement ${n}/3`; }
+
+$("aideBtn").addEventListener("click", () => $("aide").showModal());
+$("aideFermer").addEventListener("click", () => $("aide").close());
+$("aide").addEventListener("click", (e) => { if (e.target === $("aide")) $("aide").close(); });
 
 const pyReady = (async () => {
   try {
