@@ -87,7 +87,34 @@ td { padding: 9px 12px; border-bottom: 1px solid var(--gray-100); white-space: n
 td.n { text-align: right; font-variant-numeric: tabular-nums; }
 tr:last-child td { border-bottom: 0; }
 
+.section { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--gray-200); padding-top: 20px; margin-top: 4px; }
+.section h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.section .compte { color: var(--gray-500); font-size: 14px; font-variant-numeric: tabular-nums; }
+.regles { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; }
+.regle { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.3fr) 44px; gap: 12px; align-items: center; }
+.regle .vals { display: flex; gap: 8px; min-width: 0; }
+.btn-icon { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--gray-300); border-radius: 8px; background: #fff; color: var(--gray-500); cursor: pointer; }
+.btn-icon:hover { background: var(--gray-50); color: var(--gray-900); }
+.btn-icon svg { width: 18px; height: 18px; }
+.btn-lien { grid-column: 1 / -1; justify-self: start; background: none; border: 0; padding: 0; font: inherit; font-weight: 500; color: var(--blue); cursor: pointer; }
+.btn-lien:hover { color: var(--blue-dark); }
+.btn-lien:disabled { color: var(--gray-400); cursor: not-allowed; }
+.picker { position: relative; }
+.picker > button { text-align: left; cursor: pointer; padding-right: 40px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M7 8l3-3 3 3M7 12l3 3 3-3'/%3e%3c/svg%3e");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 20px; }
+.pop { position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--gray-200); border-radius: 8px;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); padding: 6px; }
+.pop .tools { display: flex; gap: 16px; padding: 6px 8px 8px; border-bottom: 1px solid var(--gray-100); margin-bottom: 4px; }
+.pop .liste { max-height: 260px; overflow: auto; }
+.pop label { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+.pop label:hover { background: var(--gray-50); }
+.pop input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--switch); }
+
 @media (max-width: 680px) {
+  .regle { grid-template-columns: 1fr 44px; }
+  .regle > :nth-child(2), .regle > :nth-child(3) { grid-column: 1; }
+  .regle > :nth-child(4) { grid-column: 2; grid-row: 1; }
   main { padding: 16px 16px 48px; }
   .grid { grid-template-columns: 1fr; }
   .card-head, .card-body, .card-foot { padding-left: 16px; padding-right: 16px; }
@@ -102,6 +129,41 @@ tr:last-child td { border-bottom: 0; }
       <div id="loadErr"></div>
       <div class="grid">
         <div>
+          <div class="lab"><label for="source">Source des données</label></div>
+          <select class="input" id="source">
+            <option value="fichier">Fichier Excel ou CSV</option>
+            <option value="kobo">KoboToolbox</option>
+          </select>
+        </div>
+        <div></div>
+
+        <div data-src="kobo">
+          <div class="lab"><label for="koboUrl">URL du serveur</label></div>
+          <input class="input" type="url" id="koboUrl" list="koboUrls" value="https://kf.kobotoolbox.org">
+          <datalist id="koboUrls"><option value="https://kf.kobotoolbox.org"><option value="https://eu.kobotoolbox.org"></datalist>
+        </div>
+        <div data-src="kobo" id="relaisBox">
+          <div class="lab"><label for="koboRelais">Relais<span class="info" title="Adresse du relais Cloudflare (voir relais/README.md du dépôt)."><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM9 9a.75.75 0 0 0 0 1.5h.25v2.75a.75.75 0 0 0 1.5 0V9.75A.75.75 0 0 0 10 9H9z"/></svg></span></label><span class="opt">Facultatif</span></div>
+          <input class="input" type="url" id="koboRelais" placeholder="https://relais-kobo.….workers.dev">
+        </div>
+        <div data-src="kobo">
+          <div class="lab"><label for="koboUser">Nom du compte</label></div>
+          <input class="input" type="text" id="koboUser" autocomplete="username" placeholder="Nom d'utilisateur Kobo">
+        </div>
+        <div data-src="kobo">
+          <div class="lab"><label for="koboPass">Mot de passe</label></div>
+          <input class="input" type="password" id="koboPass" autocomplete="current-password" placeholder="Mot de passe">
+        </div>
+        <div data-src="kobo">
+          <div class="lab"><label for="koboToken">Jeton API<span class="info" title="KoboToolbox : Paramètres du compte, Sécurité, Clé API. Remplace le nom du compte et le mot de passe."><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM9 9a.75.75 0 0 0 0 1.5h.25v2.75a.75.75 0 0 0 1.5 0V9.75A.75.75 0 0 0 10 9H9z"/></svg></span></label><span class="opt">Facultatif</span></div>
+          <input class="input" type="password" id="koboToken" autocomplete="off" placeholder="Clé API du compte">
+        </div>
+        <div data-src="kobo">
+          <div class="lab"><label for="koboProjet">Projet</label></div>
+          <select class="input vide" id="koboProjet" disabled><option value="">Sélectionner le projet</option></select>
+        </div>
+
+        <div data-src="fichier">
           <div class="lab"><label for="file">Base de sondage</label></div>
           <label class="input file" id="fileBox">
             <input type="file" id="file" accept=".csv,.txt,.xlsx,.xls,.ods">
@@ -109,10 +171,20 @@ tr:last-child td { border-bottom: 0; }
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V4m0 0L6.5 7.5M10 4l3.5 3.5M4 13v1.5A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V13"/></svg>
           </label>
         </div>
-        <div>
+        <div data-src="fichier">
           <div class="lab"><label for="sheet">Feuille</label></div>
           <select class="input vide" id="sheet" disabled><option value="">Sélectionner la feuille</option></select>
         </div>
+
+        <div class="section"><h3>Filtres</h3><span class="compte" id="compte"></span></div>
+        <div class="regles" id="filtres"></div>
+        <button type="button" class="btn-lien" id="addFiltre" disabled>+ Ajouter un filtre</button>
+
+        <div class="section"><h3>Lignes à exclure</h3></div>
+        <div class="regles" id="exclusions"></div>
+        <button type="button" class="btn-lien" id="addExclusion" disabled>+ Ajouter un critère d'exclusion</button>
+
+        <div class="section"><h3>Échantillonnage</h3></div>
 
         <div>
           <div class="lab"><label for="methode">Type d'échantillonnage</label></div>
@@ -165,6 +237,17 @@ tr:last-child td { border-bottom: 0; }
           <select class="input vide" id="tri" disabled><option value="">Sélectionner la colonne</option></select>
         </div>
 
+        <div class="section"><h3>Sortie</h3></div>
+        <div style="grid-column: 1 / -1">
+          <div class="lab"><label for="colsBtn">Colonnes du fichier de sortie</label></div>
+          <div class="picker" id="picker">
+            <button type="button" class="input" id="colsBtn" disabled>Sélectionner les colonnes</button>
+            <div class="pop hidden" id="colsPop">
+              <div class="tools"><button type="button" class="btn-lien" id="colsAll">Tout sélectionner</button><button type="button" class="btn-lien" id="colsNone">Tout désélectionner</button></div>
+              <div class="liste" id="colsListe"></div>
+            </div>
+          </div>
+        </div>
         <div>
           <div class="lab"><label for="nomFichier">Nom du fichier de sortie</label><span class="opt">Facultatif</span></div>
           <input class="input" type="text" id="nomFichier" placeholder="echantillon">
@@ -232,9 +315,22 @@ def charger_csv(texte):
     BASE = _finalise(pd.read_csv(io.StringIO(texte), sep=sep, decimal="," if sep == ";" else "."))
     return _infos()
 
+def _convertir_nombres(df):
+    for c in df.columns:
+        if not (df[c].dtype == object or str(df[c].dtype).startswith("str")):
+            continue
+        s = df[c].dropna().astype(str).str.strip()
+        s = s[s != ""]
+        if not len(s) or s.str.match(r"^-?0\d").any():
+            continue
+        num = pd.to_numeric(s.str.replace(",", ".", regex=False), errors="coerce")
+        if num.notna().all():
+            df[c] = pd.to_numeric(df[c].astype(str).str.strip().str.replace(",", ".", regex=False).replace({"": None, "None": None, "nan": None}), errors="coerce")
+    return df
+
 def charger_records(js):
     global BASE
-    BASE = _finalise(pd.DataFrame(json.loads(js)))
+    BASE = _finalise(_convertir_nombres(pd.DataFrame(json.loads(js))))
     return _infos()
 
 def _numerique(s):
@@ -242,20 +338,88 @@ def _numerique(s):
         s = s.astype(str).str.replace(" ", "", regex=False).str.replace(" ", "", regex=False).str.replace(",", ".", regex=False)
     return pd.to_numeric(s, errors="coerce")
 
+def _est_num(s):
+    return bool(s.notna().any() and _numerique(s).notna().sum() >= 0.9 * s.notna().sum())
+
 def _infos():
     cols = []
     for c in BASE.columns:
         if c == "ligne_base":
             continue
-        num = _numerique(BASE[c])
-        cols.append({"nom": str(c), "numerique": bool(num.notna().mean() > 0.9 and BASE[c].notna().any()),
-                     "modalites": int(BASE[c].nunique())})
+        s = BASE[c]
+        valeurs = s.dropna().astype(str).str.strip()
+        valeurs = sorted(valeurs[valeurs != ""].unique().tolist())
+        cols.append({"nom": str(c), "numerique": _est_num(s), "modalites": int(s.nunique()),
+                     "valeurs": valeurs[:300] if len(valeurs) <= 300 else []})
     return json.dumps({"n": len(BASE), "colonnes": cols,
                        "apercu": json.loads(BASE.head(5).to_json(orient="split", force_ascii=False, date_format="iso"))})
 
+def _nombre(v, col):
+    try:
+        return float(str(v).replace(" ", "").replace(",", "."))
+    except ValueError:
+        raise ValueError(f"« {v} » n'est pas un nombre (variable {col}).")
+
+def _condition(base, r):
+    col, op = r["col"], r["op"]
+    v, v2 = str(r.get("v", "")).strip(), str(r.get("v2", "")).strip()
+    s = base[col]
+    txt = s.astype(str).str.strip().where(s.notna(), "")
+    if op == "vide":
+        return txt == ""
+    if op == "nonvide":
+        return txt != ""
+    num = _numerique(s)
+    estnum = _est_num(s)
+    if op in ("dans", "horsde"):
+        vals = [x.strip() for x in v.split(";") if x.strip()]
+        c = txt.isin(vals)
+        if estnum:
+            nums = pd.to_numeric(pd.Series([x.replace(",", ".") for x in vals], dtype=object), errors="coerce").dropna()
+            c = c | num.isin(nums.tolist())
+        return c if op == "dans" else ~c
+    if op in ("contient", "ncontient", "commence", "termine"):
+        bas, cible = txt.str.lower(), v.lower()
+        if op == "commence":
+            return bas.str.startswith(cible)
+        if op == "termine":
+            return bas.str.endswith(cible)
+        c = bas.str.contains(cible, regex=False)
+        return c if op == "contient" else ~c
+    if op in ("=", "!="):
+        c = (num == _nombre(v, col)) if estnum else (txt.str.lower() == v.lower())
+        return c if op == "=" else ~c
+    x = _nombre(v, col)
+    if op == ">": return num > x
+    if op == ">=": return num >= x
+    if op == "<": return num < x
+    if op == "<=": return num <= x
+    if op == "entre": return (num >= x) & (num <= _nombre(v2, col))
+    raise ValueError(f"Opérateur inconnu : {op}")
+
+def _filtrer(p):
+    base = BASE
+    filtres = [r for r in p.get("filtres", []) if r.get("col")]
+    exclusions = [r for r in p.get("exclusions", []) if r.get("col")]
+    garde = pd.Series(True, index=base.index)
+    for r in filtres:
+        garde &= _condition(base, r).fillna(False).astype(bool)
+    n_filtre = int(len(base) - garde.sum())
+    exclu = pd.Series(False, index=base.index)
+    for r in exclusions:
+        exclu |= _condition(base, r).fillna(False).astype(bool)
+    exclu &= garde
+    return base[garde & ~exclu].copy(), n_filtre, int(exclu.sum())
+
+def compter(params_js):
+    base, n_filtre, n_exclu = _filtrer(json.loads(params_js))
+    return json.dumps({"n": len(base), "total": len(BASE), "filtre": n_filtre, "exclu": n_exclu})
+
 def tirer(params_js):
     p = json.loads(params_js)
-    base = BASE.copy()
+    base, n_filtre, n_exclu = _filtrer(p)
+    if not len(base):
+        raise ValueError("Aucune ligne ne reste après les filtres et les exclusions.")
     for c in {p.get("poids"), p.get("poidsU"), p.get("allocVar")} - {None, ""}:
         base[c] = _numerique(base[c])
     if p.get("tri"):
@@ -311,7 +475,8 @@ def tirer(params_js):
         strates = json.loads(t.reset_index().to_json(orient="split", force_ascii=False))
 
     return json.dumps({
-        "N": len(base), "n": len(ech_df), "messages": messages, "strates": strates,
+        "N": len(base), "total": len(BASE), "filtre": n_filtre, "exclu": n_exclu,
+        "n": len(ech_df), "messages": messages, "strates": strates,
         "echantillon": json.loads(ech_df.to_json(orient="split", index=False, force_ascii=False, date_format="iso")),
         "somme_poids": float(ech_df["poids_sondage"].sum()) if len(ech_df) else 0.0,
     })
@@ -358,6 +523,142 @@ const pyReady = (async () => {
   $("run").innerHTML = "Lancer";
   majBouton();
 })();
+
+// ---------- KoboToolbox ----------
+const RELAIS = "";
+const KOBO_IGNORES = new Set(["_attachments", "_notes", "_tags", "_validation_status", "_status", "_xform_id_string",
+  "_bamboo_dataset_id", "__version__", "formhub/uuid", "meta/instanceID", "meta/rootUuid", "meta/deprecatedID", "_geolocation"]);
+let koboMode = null;
+
+function lireStock(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function ecrireStock(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+if (lireStock("koboUrl")) $("koboUrl").value = lireStock("koboUrl");
+$("koboRelais").value = RELAIS || lireStock("koboRelais");
+if (RELAIS) $("relaisBox").classList.add("hidden");
+
+function majSource() {
+  const src = $("source").value;
+  document.querySelectorAll("[data-src]").forEach((el) => el.classList.toggle("hidden", el.dataset.src !== src));
+  if (RELAIS) $("relaisBox").classList.add("hidden");
+}
+$("source").addEventListener("change", majSource);
+majSource();
+
+function authKobo() {
+  const token = $("koboToken").value.trim();
+  if (token) return "Token " + token;
+  const id = `${$("koboUser").value.trim()}:${$("koboPass").value}`;
+  return "Basic " + btoa(String.fromCharCode(...new TextEncoder().encode(id)));
+}
+function identifiantsKobo() { return $("koboToken").value.trim() || ($("koboUser").value.trim() && $("koboPass").value); }
+
+function serveur() { return $("koboUrl").value.trim().replace(/\/+$/, ""); }
+
+async function kobo(chemin) {
+  const opts = { headers: { Authorization: authKobo(), Accept: "application/json" } };
+  const relais = $("koboRelais").value.trim().replace(/\/+$/, "");
+  const direct = serveur() + chemin;
+  const viaRelais = relais ? `${relais}/${new URL(serveur()).host}${chemin}` : null;
+  const essais = koboMode === "relais" && viaRelais ? [viaRelais] : [direct, viaRelais].filter(Boolean);
+  let derniere = null;
+  for (const url of essais) {
+    try {
+      const r = await fetch(url, opts);
+      if (r.status === 401 || r.status === 403) throw new Error("identifiants refusés par le serveur Kobo (" + r.status + ").");
+      if (!r.ok) throw new Error(`réponse ${r.status} du serveur.`);
+      koboMode = url === direct ? "direct" : "relais";
+      return await r.json();
+    } catch (e) {
+      derniere = e;
+      if (e instanceof TypeError) continue;
+      throw e;
+    }
+  }
+  if (derniere instanceof TypeError) throw new Error(relais ? "serveur Kobo ou relais injoignable." : "le serveur Kobo refuse l'accès direct depuis cette page : indiquez l'adresse du relais.");
+  throw derniere;
+}
+
+let koboTimer = null, koboCle = "";
+function connecterKobo() {
+  clearTimeout(koboTimer);
+  koboTimer = setTimeout(async () => {
+    const sel = $("koboProjet");
+    if (!identifiantsKobo() || !serveur()) return;
+    const cle = [serveur(), authKobo(), $("koboRelais").value.trim()].join("|");
+    if (cle === koboCle) return;
+    koboCle = cle;
+    ecrireStock("koboUrl", serveur());
+    ecrireStock("koboUser", $("koboUser").value.trim());
+    if (!RELAIS) ecrireStock("koboRelais", $("koboRelais").value.trim());
+    koboMode = null;
+    sel.disabled = true; sel.innerHTML = `<option value="">Connexion…</option>`; sel.classList.add("vide");
+    $("runMsg").innerHTML = "";
+    try {
+      let url = "/api/v2/assets/?asset_type=survey&limit=500&format=json", projets = [];
+      while (url) {
+        const page = await kobo(url);
+        projets.push(...page.results.filter((a) => a.has_deployment !== false));
+        url = page.next ? page.next.replace(/^https?:\/\/[^/]+/, "") : null;
+      }
+      projets.sort((a, b) => a.name.localeCompare(b.name));
+      sel.innerHTML = `<option value="">Sélectionner le projet</option>` + projets.map((a) =>
+        `<option value="${esc(a.uid)}">${esc(a.name)}${a.deployment__submission_count != null ? ` (${a.deployment__submission_count})` : ""}</option>`).join("");
+      sel.disabled = false;
+    } catch (e) {
+      koboCle = "";
+      sel.innerHTML = `<option value="">Sélectionner le projet</option>`;
+      $("runMsg").innerHTML = `<div class="alert err" style="margin-top:22px">Connexion à KoboToolbox impossible : ${esc(e.message)}</div>`;
+    }
+  }, 400);
+}
+["koboUrl", "koboUser", "koboPass", "koboToken", "koboRelais"].forEach((id) => $(id).addEventListener("change", connecterKobo));
+if (lireStock("koboUser")) $("koboUser").value = lireStock("koboUser");
+
+function aplatirKobo(soumissions) {
+  const cles = [], vues = new Set();
+  const lignes = soumissions.map((s) => {
+    const o = {};
+    for (const [k, v] of Object.entries(s)) {
+      if (KOBO_IGNORES.has(k)) continue;
+      if (!vues.has(k)) { vues.add(k); cles.push(k); }
+      o[k] = v !== null && typeof v === "object" ? JSON.stringify(v) : v;
+    }
+    return o;
+  });
+  const courts = {}, compte = {};
+  cles.forEach((k) => { const c = k.split("/").pop(); compte[c] = (compte[c] || 0) + 1; });
+  cles.forEach((k) => { const c = k.split("/").pop(); courts[k] = compte[c] > 1 ? k : c; });
+  return lignes.map((l) => Object.fromEntries(cles.map((k) => [courts[k], l[k] ?? null])));
+}
+
+$("koboProjet").addEventListener("change", async () => {
+  const sel = $("koboProjet"), uid = sel.value;
+  sel.classList.toggle("vide", !uid);
+  if (!uid) return;
+  const nom = sel.selectedOptions[0].textContent.replace(/ \(\d+\)$/, "");
+  fichierNom = nom;
+  if (!$("nomFichier").value) $("nomFichier").placeholder = "echantillon_" + nom.replace(/[^\p{L}\p{N}]+/gu, "_");
+  $("runMsg").innerHTML = "";
+  sel.disabled = true;
+  $("compte").textContent = "Chargement…"; $("compte").style.color = "";
+  try {
+    await pyReady;
+    if (!pyOk) return;
+    let url = `/api/v2/assets/${encodeURIComponent(uid)}/data/?format=json&limit=1000`, tout = [];
+    while (url) {
+      const page = await kobo(url);
+      tout.push(...page.results);
+      $("compte").textContent = `Chargement… ${tout.length.toLocaleString("fr-FR")}${page.count ? " / " + page.count.toLocaleString("fr-FR") : ""}`;
+      url = page.next ? page.next.replace(/^https?:\/\/[^/]+/, "") : null;
+    }
+    if (!tout.length) throw new Error("le projet ne contient aucune soumission.");
+    afficherBase(py.globals.get("charger_records")(JSON.stringify(aplatirKobo(tout))));
+  } catch (e) {
+    console.error(e);
+    $("compte").textContent = "";
+    erreurBase(e);
+  } finally { sel.disabled = false; }
+});
 
 // ---------- Fichier ----------
 const fileBox = $("fileBox");
@@ -421,8 +722,114 @@ function afficherBase(json) {
   $("tri").innerHTML = `<option value="">Aucun</option>` + info.colonnes.map(opt).join("");
   $("tri").disabled = false; $("tri").classList.remove("vide");
   $("taille").max = info.n;
-  $("taille").placeholder = `n (base : ${info.n.toLocaleString("fr-FR")})`;
+  colonnes = info.colonnes;
+  $("filtres").innerHTML = ""; $("exclusions").innerHTML = "";
+  $("addFiltre").disabled = $("addExclusion").disabled = false;
+  initColonnesSortie();
+  majCompte();
   majBouton();
+}
+
+// ---------- Filtres et exclusions ----------
+let colonnes = [];
+const OPS_NUM = [["=", "="], ["!=", "≠"], [">", ">"], [">=", "≥"], ["<", "<"], ["<=", "≤"], ["entre", "entre"], ["dans", "est dans la liste"], ["horsde", "n'est pas dans la liste"], ["vide", "est vide"], ["nonvide", "n'est pas vide"]];
+const OPS_TXT = [["=", "="], ["!=", "≠"], ["dans", "est dans la liste"], ["horsde", "n'est pas dans la liste"], ["contient", "contient"], ["ncontient", "ne contient pas"], ["commence", "commence par"], ["termine", "se termine par"], ["vide", "est vide"], ["nonvide", "n'est pas vide"]];
+const ICO_X = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l8 8M14 6l-8 8"/></svg>';
+
+function ajouterRegle(conteneur) {
+  const div = document.createElement("div");
+  div.className = "regle";
+  div.innerHTML = `<select class="input r-col">${colonnes.map((c) => `<option value="${esc(c.nom)}">${esc(c.nom)}</option>`).join("")}</select>
+    <select class="input r-op"></select>
+    <div class="vals"><input class="input r-v" type="text"><input class="input r-v2 hidden" type="text" placeholder="et"></div>
+    <button type="button" class="btn-icon r-del" title="Supprimer">${ICO_X}</button>`;
+  conteneur.appendChild(div);
+  const col = div.querySelector(".r-col"), op = div.querySelector(".r-op");
+  const majOps = () => {
+    const c = colonnes.find((x) => x.nom === col.value);
+    const prev = op.value;
+    op.innerHTML = (c && c.numerique ? OPS_NUM : OPS_TXT).map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("");
+    if ([...op.options].some((o) => o.value === prev)) op.value = prev;
+    const dl = "dl-" + colonnes.indexOf(c);
+    if (c && c.valeurs.length && !document.getElementById(dl)) {
+      const d = document.createElement("datalist"); d.id = dl;
+      d.innerHTML = c.valeurs.map((v) => `<option value="${esc(v)}">`).join(""); document.body.appendChild(d);
+    }
+    div.querySelector(".r-v").setAttribute("list", c && c.valeurs.length ? dl : "");
+    majVals();
+  };
+  const majVals = () => {
+    const o = op.value;
+    div.querySelector(".vals").classList.toggle("hidden", o === "vide" || o === "nonvide");
+    div.querySelector(".r-v2").classList.toggle("hidden", o !== "entre");
+    div.querySelector(".r-v").placeholder = o === "dans" || o === "horsde" ? "valeur1; valeur2; …" : o === "entre" ? "de" : "Valeur";
+    majCompte();
+  };
+  col.addEventListener("change", majOps);
+  op.addEventListener("change", majVals);
+  div.querySelectorAll("input").forEach((i) => i.addEventListener("input", () => majCompte()));
+  div.querySelector(".r-del").addEventListener("click", () => { div.remove(); majCompte(); });
+  majOps();
+}
+$("addFiltre").addEventListener("click", () => ajouterRegle($("filtres")));
+$("addExclusion").addEventListener("click", () => ajouterRegle($("exclusions")));
+
+function lireRegles(id) {
+  return [...$(id).querySelectorAll(".regle")].map((d) => ({
+    col: d.querySelector(".r-col").value, op: d.querySelector(".r-op").value,
+    v: d.querySelector(".r-v").value, v2: d.querySelector(".r-v2").value,
+  })).filter((r) => r.op === "vide" || r.op === "nonvide" || r.v.trim() !== "");
+}
+
+let compteTimer = null;
+function majCompte() {
+  clearTimeout(compteTimer);
+  compteTimer = setTimeout(() => {
+    if (!baseLoaded) { $("compte").textContent = ""; return; }
+    try {
+      const c = JSON.parse(py.globals.get("compter")(JSON.stringify({ filtres: lireRegles("filtres"), exclusions: lireRegles("exclusions") })));
+      $("compte").textContent = `${c.n.toLocaleString("fr-FR")} / ${c.total.toLocaleString("fr-FR")} lignes`;
+      $("compte").style.color = "";
+      $("taille").placeholder = `n (base : ${c.n.toLocaleString("fr-FR")})`;
+    } catch (e) { $("compte").textContent = pyErr(e); $("compte").style.color = "var(--red-700)"; }
+  }, 200);
+}
+
+// ---------- Colonnes du fichier de sortie ----------
+const COLS_AJOUTEES = ["ligne_base", "proba_inclusion", "poids_sondage"];
+let colsSortie = new Set();
+function initColonnesSortie() {
+  const toutes = [...COLS_AJOUTEES.slice(0, 1), ...colonnes.map((c) => c.nom), ...COLS_AJOUTEES.slice(1)];
+  colsSortie = new Set(toutes);
+  $("colsListe").innerHTML = toutes.map((c) => `<label><input type="checkbox" value="${esc(c)}" checked>${esc(c)}</label>`).join("");
+  $("colsListe").querySelectorAll("input").forEach((i) => i.addEventListener("change", () => {
+    i.checked ? colsSortie.add(i.value) : colsSortie.delete(i.value); majColsBtn();
+  }));
+  $("colsBtn").disabled = false;
+  majColsBtn();
+}
+function majColsBtn() {
+  const tot = $("colsListe").querySelectorAll("input").length, n = colsSortie.size;
+  $("colsBtn").textContent = n === tot ? `Toutes les colonnes (${tot})` : n ? `${n} colonnes sur ${tot}` : "Aucune colonne";
+  if (resultat) afficherTable();
+}
+function cocherTout(v) {
+  $("colsListe").querySelectorAll("input").forEach((i) => { i.checked = v; v ? colsSortie.add(i.value) : colsSortie.delete(i.value); });
+  majColsBtn();
+}
+$("colsAll").addEventListener("click", () => cocherTout(true));
+$("colsNone").addEventListener("click", () => cocherTout(false));
+$("colsBtn").addEventListener("click", () => $("colsPop").classList.toggle("hidden"));
+document.addEventListener("click", (e) => { if (!$("picker").contains(e.target)) $("colsPop").classList.add("hidden"); });
+
+function sortie() {
+  const { columns, data } = resultat.echantillon;
+  const idx = columns.map((c, i) => [c, i]).filter(([c]) => colsSortie.has(c));
+  return { columns: idx.map(([c]) => c), data: data.map((row) => idx.map(([, i]) => row[i])) };
+}
+function afficherTable() {
+  const r = resultat;
+  $("sampleTable").innerHTML = r.n ? tableHTML(sortie().columns, sortie().data) : "";
 }
 
 // ---------- Formulaire ----------
@@ -450,6 +857,7 @@ function lireParams() {
     share: $("share").value, tirageStrate: $("ppsStrate").checked ? "pps" : "egal",
     poidsU: strat && $("ppsStrate").checked ? $("poidsU").value : null,
     allocVar: strat && $("share").value === "1" ? $("allocVar").value : null,
+    filtres: lireRegles("filtres"), exclusions: lireRegles("exclusions"),
   };
 }
 
@@ -460,6 +868,7 @@ $("form").addEventListener("submit", (ev) => {
   if (p.methode === "pps" && !p.poids) errs.push("Choisissez une variable de taille.");
   if (p.methode === "strat" && p.tirageStrate === "pps" && !p.poidsU) errs.push("Choisissez une variable de taille.");
   if (p.methode === "strat" && p.share === "1" && !p.allocVar) errs.push("Choisissez la variable d'allocation.");
+  if (!colsSortie.size) errs.push("Choisissez au moins une colonne pour le fichier de sortie.");
   if (errs.length) { $("runMsg").innerHTML = `<div class="alert err" style="margin-top:22px">${errs.map(esc).join("\n")}</div>`; return; }
   $("runMsg").innerHTML = "";
   $("run").disabled = true; $("run").innerHTML = '<span class="spin"></span>Lancer';
@@ -479,13 +888,14 @@ function afficherResultat() {
   const r = resultat;
   $("resultat").classList.remove("hidden");
   $("resTitre").textContent = `${r.n.toLocaleString("fr-FR")} unités tirées`;
-  $("resChiffres").textContent = `sur ${r.N.toLocaleString("fr-FR")} · taux ${(100 * r.n / r.N).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} % · somme des poids ${Math.round(r.somme_poids).toLocaleString("fr-FR")}`;
+  const det = [r.filtre ? `${r.filtre.toLocaleString("fr-FR")} filtrées` : "", r.exclu ? `${r.exclu.toLocaleString("fr-FR")} exclues` : ""].filter(Boolean).join(", ");
+  $("resChiffres").textContent = `sur ${r.N.toLocaleString("fr-FR")}${det ? ` (${det})` : ""} · taux ${(100 * r.n / r.N).toLocaleString("fr-FR", { maximumFractionDigits: 2 })} % · somme des poids ${Math.round(r.somme_poids).toLocaleString("fr-FR")}`;
   $("logs").innerHTML = r.messages ? `<div class="alert ${r.n ? "warn" : "err"}" style="margin-top:16px">${esc(r.messages)}</div>` : "";
   $("dl").disabled = !r.n;
   $("strataTable").classList.toggle("hidden", !r.strates);
   if (r.strates) $("strataTable").innerHTML = tableHTML(r.strates.columns, r.strates.data);
   $("sampleTable").classList.toggle("hidden", !r.n);
-  $("sampleTable").innerHTML = r.n ? tableHTML(r.echantillon.columns, r.echantillon.data) : "";
+  afficherTable();
   majNom();
   $("resultat").scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -506,14 +916,14 @@ $("dl").addEventListener("click", () => {
   if (ext === "xlsx") exportXlsx(); else if (ext === "csv") exportCsv(); else exportPdf();
 });
 function exportXlsx() {
-  const r = resultat, { columns, data } = r.echantillon;
+  const r = resultat, { columns, data } = sortie();
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([columns, ...data]), "Echantillon");
   if (r.strates) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([r.strates.columns, ...r.strates.data]), "Strates");
   XLSX.writeFile(wb, nomFichier());
 }
 function exportCsv() {
-  const { columns, data } = resultat.echantillon;
+  const { columns, data } = sortie();
   const cell = (v) => {
     if (v === null || v === undefined) return "";
     const s = typeof v === "number" ? String(v).replace(".", ",") : String(v);
@@ -527,7 +937,7 @@ function exportCsv() {
 }
 function exportPdf() {
   const { jsPDF } = window.jspdf;
-  const r = resultat, p = r.params;
+  const r = resultat, p = r.params, out = sortie();
   const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
   doc.setFontSize(15); doc.setTextColor(17, 24, 39); doc.text(nomFichier().replace(/\.pdf$/, ""), 40, 40);
   doc.setFontSize(9); doc.setTextColor(75, 85, 99);
@@ -535,16 +945,23 @@ function exportPdf() {
     `Méthode : ${LIBELLES[p.methode]}` + (p.poids ? ` (variable de taille : ${p.poids})` : ""),
     p.strate ? `Strates : ${p.strate} ; allocation ${p.share === "1" ? "N_h × somme de " + p.allocVar : "proportionnelle aux effectifs"} ; tirage ${p.tirageStrate === "pps" ? "PPT selon " + p.poidsU : "à probabilités égales"}` : null,
     `Base : ${r.fichier} ; taille demandée : ${p.taille} ; unités tirées : ${r.n} sur ${r.N} ; graine : ${p.graine}` + (p.tri.length ? ` ; tri : ${p.tri.join(", ")}` : ""),
+    p.filtres.length ? `Filtres : ${p.filtres.map(regleTxt).join(" ET ")}` : null,
+    p.exclusions.length ? `Exclusions : ${p.exclusions.map(regleTxt).join(" OU ")} (${r.exclu} lignes)` : null,
     `Tirage du ${r.date.toLocaleString("fr-FR")}`,
   ].filter(Boolean);
   lignes.forEach((l, i) => doc.text(l, 40, 58 + i * 12));
   const fmtCell = (v) => v === null || v === undefined ? "" : typeof v === "number" ? v.toLocaleString("fr-FR", { maximumFractionDigits: 4 }).replace(/ /g, " ") : String(v);
   const style = { headStyles: { fillColor: [37, 99, 235] }, alternateRowStyles: { fillColor: [249, 250, 251] } };
-  doc.autoTable({ ...style, head: [r.echantillon.columns], body: r.echantillon.data.map((row) => row.map(fmtCell)),
-    startY: 62 + lignes.length * 12, styles: { fontSize: r.echantillon.columns.length > 12 ? 5.5 : 7, cellPadding: 2 }, margin: { left: 30, right: 30 } });
+  doc.autoTable({ ...style, head: [out.columns], body: out.data.map((row) => row.map(fmtCell)),
+    startY: 62 + lignes.length * 12, styles: { fontSize: out.columns.length > 12 ? 5.5 : 7, cellPadding: 2 }, margin: { left: 30, right: 30 } });
   if (r.strates) doc.autoTable({ ...style, head: [r.strates.columns], body: r.strates.data.map((row) => row.map(fmtCell)),
     startY: doc.lastAutoTable.finalY + 20, styles: { fontSize: 8 }, tableWidth: 300, margin: { left: 30 } });
   doc.save(nomFichier());
+}
+
+function regleTxt(r) {
+  const l = Object.fromEntries([...OPS_NUM, ...OPS_TXT]);
+  return `${r.col} ${l[r.op]}${r.op === "vide" || r.op === "nonvide" ? "" : " " + r.v + (r.op === "entre" ? " et " + r.v2 : "")}`;
 }
 
 // ---------- Utilitaires ----------
