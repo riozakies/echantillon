@@ -6,7 +6,7 @@
 // Exemple : https://<relais>/kf.kobotoolbox.org/api/v2/assets/?format=json
 
 // Sites autorisés à utiliser le relais.
-const ORIGINES = ["https://riozakies.github.io"];
+const ORIGINES = ["https://riozakies.github.io", "https://raw.githack.com", "https://rawcdn.githack.com"];
 
 // Serveurs Kobo joignables. Ajouter ici un serveur installé par votre institution.
 const HOTES = ["kf.kobotoolbox.org", "eu.kobotoolbox.org"];
@@ -37,12 +37,20 @@ export default {
     if (!reste.join("/").startsWith("api/v2/")) return new Response("Chemin non autorisé", { status: 403, headers: cors });
 
     const cible = `https://${hote}/${reste.join("/")}${url.search}`;
-    const reponse = await fetch(cible, {
-      headers: {
-        "Authorization": requete.headers.get("Authorization") || "",
-        "Accept": "application/json",
-      },
-    });
+    let reponse;
+    try {
+      reponse = await fetch(cible, {
+        headers: {
+          "Authorization": requete.headers.get("Authorization") || "",
+          "Accept": "application/json",
+          "User-Agent": "relais-kobo",
+        },
+      });
+    } catch (e) {
+      return new Response(JSON.stringify({ detail: `Serveur Kobo injoignable : ${e.message}` }), {
+        status: 502, headers: { ...cors, "Content-Type": "application/json" },
+      });
+    }
     const entetes = new Headers(cors);
     entetes.set("Content-Type", reponse.headers.get("Content-Type") || "application/json");
     return new Response(reponse.body, { status: reponse.status, headers: entetes });
